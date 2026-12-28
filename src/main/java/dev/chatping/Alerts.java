@@ -5,11 +5,13 @@ import net.fabricmc.loader.api.FabricLoader;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.List;
+import java.util.Locale;
 
 /** Builds the Discord embeds and finds the picture for each booster. */
 public final class Alerts {
-    /** Put resource.png, coin.png and infinity.png in here. */
+    /** One picture per booster, such as coin-2.5.png. */
     public static final Path PICTURES = FabricLoader.getInstance().getConfigDir().resolve("chatping-pictures");
     private static final List<String> FILE_TYPES = List.of("png", "jpg", "jpeg", "gif");
 
@@ -23,17 +25,46 @@ public final class Alerts {
         }
     }
 
-    /** The picture for this booster type, or null if there is none. */
-    public static Path picture(String type) {
+    /** The picture for this booster, or null if there is none. */
+    public static Path picture(Boosters.Hit hit) {
         for (String fileType : FILE_TYPES) {
-            Path file = PICTURES.resolve(type + "." + fileType);
+            Path file = PICTURES.resolve(hit.type() + "-" + hit.multiplier() + "." + fileType);
             if (Files.isRegularFile(file)) return file;
         }
         return null;
     }
 
+    /** Copies the dropped file in. Returns a message for the screen. */
+    public static String setPicture(Boosters.Hit hit, Path source) {
+        String file = source.getFileName().toString().toLowerCase(Locale.ROOT);
+        String fileType = file.substring(file.lastIndexOf('.') + 1);
+        if (!FILE_TYPES.contains(fileType)) return "Use a PNG, JPG or GIF picture";
+        try {
+            if (Files.size(source) > 8 * 1024 * 1024) return "That picture is over 8 MB";
+            Path target = PICTURES.resolve(hit.type() + "-" + hit.multiplier() + "." + fileType);
+            createFolder();
+            // Dropping the file that is already in place must not delete it.
+            if (Files.exists(target) && Files.isSameFile(source, target)) return "Picture saved";
+            removePicture(hit);
+            Files.copy(source, target, StandardCopyOption.REPLACE_EXISTING);
+            return "Picture saved";
+        } catch (IOException e) {
+            return "Could not copy that picture";
+        }
+    }
+
+    public static void removePicture(Boosters.Hit hit) throws IOException {
+        for (String fileType : FILE_TYPES) {
+            Files.deleteIfExists(PICTURES.resolve(hit.type() + "-" + hit.multiplier() + "." + fileType));
+        }
+    }
+
+    public static String name(String type) {
+        return Character.toUpperCase(type.charAt(0)) + type.substring(1);
+    }
+
     public static Discord.Alert booster(Boosters.Hit hit) {
-        String name = Character.toUpperCase(hit.type().charAt(0)) + hit.type().substring(1);
+        String name = name(hit.type());
         String emoji = switch (hit.type()) {
             case "coin" -> "\uD83E\uDE99";     // coin
             case "resource" -> "\uD83D\uDCE6"; // box
@@ -48,7 +79,7 @@ public final class Alerts {
         return new Discord.Alert(summary,
                 emoji + " " + name + " Booster activated!",
                 "## " + hit.multiplier() + "x\nThe **" + name + " Booster** is now running.",
-                color, picture(hit.type()));
+                color, picture(hit));
     }
 
     /** For your own sentences, and the test button. */

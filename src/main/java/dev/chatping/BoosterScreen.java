@@ -5,7 +5,6 @@ import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.StringWidget;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.Util;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -30,7 +29,7 @@ public class BoosterScreen extends Screen {
         int y = 24;
         for (String type : Boosters.TYPES) {
             String name = Character.toUpperCase(type.charAt(0)) + type.substring(1) + " boost";
-            label(left, y, name + (Alerts.picture(type) == null ? " - no picture" : " - picture added"));
+            label(left, y, name);
 
             int x = left;
             for (String multiplier : Boosters.MULTIPLIERS) {
@@ -42,8 +41,8 @@ public class BoosterScreen extends Screen {
                     if (!config.boosters.remove(key)) config.boosters.add(key);
                     config.save();
                     rebuildWidgets();
-                }).bounds(x, y + 11, 48, 20).build());
-                x += 50;
+                }).bounds(x, y + 11, 42, 20).build());
+                x += 43;
             }
 
             label(left, y + 39, "Role ID:");
@@ -75,10 +74,9 @@ public class BoosterScreen extends Screen {
 
         addRenderableWidget(Button.builder(Component.literal("Done"), button -> onClose())
                 .bounds(left + 200, height - 28, 100, 20).build());
-        addRenderableWidget(Button.builder(Component.literal("Open pictures folder"), button -> {
-            Alerts.createFolder();
-            Util.getPlatform().openUri(Alerts.PICTURES.toUri());
-        }).bounds(left, height - 28, 190, 20).build());
+        addRenderableWidget(Button.builder(Component.literal("Pictures..."),
+                        button -> minecraft.gui.setScreen(new PictureScreen(this)))
+                .bounds(left, height - 28, 190, 20).build());
     }
 
     @Override

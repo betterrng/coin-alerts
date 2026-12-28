@@ -8,7 +8,7 @@ import java.util.regex.Pattern;
 /** Recognises lines like "1.25x INFINITY BOOSTER HAS BEEN ACTIVATED!". */
 public final class Boosters {
     public static final List<String> TYPES = List.of("resource", "coin", "infinity");
-    public static final List<String> MULTIPLIERS = List.of("1.25", "2", "3", "5", "8", "10");
+    public static final List<String> MULTIPLIERS = List.of("1.25", "2", "2.5", "3", "5", "8", "10");
 
     // Must be at the start of a line (an optional [tag] is allowed),
     // so a player typing the sentence in chat can't set off the ping.
