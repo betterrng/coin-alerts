@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "chatping",
+  "version": "${version}",
+  "name": "Chat Ping",
+  "description": "Pings you on Discord when chosen sentences appear in chat.",
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["dev.chatping.ChatPingClient"],
+    "modmenu": ["dev.chatping.ModMenuIntegration"]
+  },
+  "depends": {
+    "fabricloader": ">=0.18.0",
+    "minecraft": "~26.2",
+    "java": ">=25",
+    "fabric-api": "*"
+  },
+  "suggests": {
+    "modmenu": "*"
+  }
+}
