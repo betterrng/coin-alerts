@@ -5,6 +5,7 @@ import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.StringWidget;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.Util;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -29,7 +30,7 @@ public class BoosterScreen extends Screen {
         int y = 24;
         for (String type : Boosters.TYPES) {
             String name = Character.toUpperCase(type.charAt(0)) + type.substring(1) + " boost";
-            label(left, y, name);
+            label(left, y, name + (Alerts.picture(type) == null ? " - no picture" : " - picture added"));
 
             int x = left;
             for (String multiplier : Boosters.MULTIPLIERS) {
@@ -46,7 +47,7 @@ public class BoosterScreen extends Screen {
             }
 
             label(left, y + 39, "Role ID:");
-            EditBox role = new EditBox(font, left + 50, y + 34, 248, 18, Component.literal(name + " role ID"));
+            EditBox role = new EditBox(font, left + 50, y + 34, 190, 18, Component.literal(name + " role ID"));
             role.setMaxLength(20);
             role.setValue(typed.getOrDefault(type, ""));
             role.setResponder(value -> {
@@ -60,11 +61,24 @@ public class BoosterScreen extends Screen {
                 config.save();
             });
             addRenderableWidget(role);
+
+            // Sends a sample alert so you can see how it looks.
+            Button test = Button.builder(Component.literal("Test"), button -> {
+                String roleId = config.boosterRoles.get(type);
+                ChatPingClient.send(roleId == null ? config.target : "role:" + roleId,
+                        Alerts.booster(new Boosters.Hit(type, "2")));
+            }).bounds(left + 248, y + 33, 50, 20).build();
+            test.active = !config.webhook.isEmpty();
+            addRenderableWidget(test);
             y += 60;
         }
 
         addRenderableWidget(Button.builder(Component.literal("Done"), button -> onClose())
-                .bounds(left + 100, height - 28, 100, 20).build());
+                .bounds(left + 200, height - 28, 100, 20).build());
+        addRenderableWidget(Button.builder(Component.literal("Open pictures folder"), button -> {
+            Alerts.createFolder();
+            Util.getPlatform().openUri(Alerts.PICTURES.toUri());
+        }).bounds(left, height - 28, 190, 20).build());
     }
 
     @Override

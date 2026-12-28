@@ -13,6 +13,7 @@ public class ChatPingClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         config = Config.load();
+        Alerts.createFolder();
 
         // Player chat.
         ClientReceiveMessageEvents.CHAT.register((message, signed, sender, type, time) -> check(message));
@@ -32,7 +33,7 @@ public class ChatPingClient implements ClientModInitializer {
         if (hit != null) {
             if (config.boosters.contains(hit.key())) {
                 String role = config.boosterRoles.get(hit.type());
-                send(role == null ? config.target : "role:" + role, text);
+                send(role == null ? config.target : "role:" + role, Alerts.booster(hit));
             }
             return;
         }
@@ -47,11 +48,11 @@ public class ChatPingClient implements ClientModInitializer {
     }
 
     static void send(String text) {
-        send(config.target, text);
+        send(config.target, Alerts.chat(text));
     }
 
-    private static void send(String target, String text) {
-        Discord.send(config.webhook, target, text, error -> {
+    static void send(String target, Discord.Alert alert) {
+        Discord.send(config.webhook, target, alert, error -> {
             Minecraft client = Minecraft.getInstance();
             client.execute(() -> {
                 if (client.player != null) {
